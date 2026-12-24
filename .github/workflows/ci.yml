@@ -2,9 +2,9 @@ name: CI
 
 on:
   workflow_dispatch:
-  # Re-enable push/pull_request triggers once GitHub Actions billing is active:
-  # push:
-  #   branches: [main]
+  push:
+    branches: [android-port]
+  # Pull-request checks can be enabled after the Android baseline is stable.
   # pull_request:
 
 env:
