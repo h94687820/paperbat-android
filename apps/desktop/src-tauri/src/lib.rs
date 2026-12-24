@@ -21,8 +21,9 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use tauri::{Emitter, Manager, WindowEvent};
+#[cfg(not(target_os = "android"))]
 use tauri::{
-    Emitter, Manager, WindowEvent,
     menu::{Menu, MenuItem, PredefinedMenuItem},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
 };
@@ -101,6 +102,7 @@ fn extract_pdf_args(args: &[String], base_dir: Option<&std::path::Path>) -> Vec<
         .collect()
 }
 
+#[cfg(not(target_os = "android"))]
 fn show_main_window(app: &tauri::AppHandle) {
     if let Some(window) = app.get_webview_window("main") {
         let _ = window.show();
@@ -984,90 +986,97 @@ pub fn run() {
     let initial_args: Vec<String> = std::env::args().collect();
     let initial_pdfs = extract_pdf_args(&initial_args, None);
 
-    tauri::Builder::default()
+    let builder = tauri::Builder::default()
         .manage(StartupFiles(Mutex::new(initial_pdfs)))
         .manage(PdfRenderCache::new())
-        .plugin(tauri_plugin_single_instance::init(|app, argv, cwd| {
-            show_main_window(app);
-            let files = extract_pdf_args(&argv, Some(std::path::Path::new(&cwd)));
-            if FRONTEND_READY.load(Ordering::SeqCst) {
-                for pdf in files {
-                    let _ = app.emit("open-file", pdf);
-                }
-            } else if let Ok(mut guard) = app.state::<StartupFiles>().0.lock() {
-                guard.extend(files);
+        .plugin(tauri_plugin_dialog::init());
+
+    #[cfg(not(target_os = "android"))]
+    let builder = builder.plugin(tauri_plugin_single_instance::init(|app, argv, cwd| {
+        show_main_window(app);
+        let files = extract_pdf_args(&argv, Some(std::path::Path::new(&cwd)));
+        if FRONTEND_READY.load(Ordering::SeqCst) {
+            for pdf in files {
+                let _ = app.emit("open-file", pdf);
             }
-        }))
-        .plugin(tauri_plugin_dialog::init())
+        } else if let Ok(mut guard) = app.state::<StartupFiles>().0.lock() {
+            guard.extend(files);
+        }
+    }));
+
+    builder
         .setup(|app| {
-            let show_item = MenuItem::with_id(app, "show", "Open Paperbat", true, None::<&str>)?;
-            let open_item = MenuItem::with_id(app, "open_pdf", "Open PDF…", true, None::<&str>)?;
-            let combine_item =
-                MenuItem::with_id(app, "combine_pdfs", "Combine PDFs…", true, None::<&str>)?;
-            let images_item =
-                MenuItem::with_id(app, "images_to_pdf", "Images → PDF…", true, None::<&str>)?;
-            let sep = PredefinedMenuItem::separator(app)?;
-            let quit_item = MenuItem::with_id(app, "quit", "Quit Paperbat", true, None::<&str>)?;
-            let tray_menu = Menu::with_items(
-                app,
-                &[
-                    &show_item,
-                    &sep,
-                    &open_item,
-                    &combine_item,
-                    &images_item,
-                    &sep,
-                    &quit_item,
-                ],
-            )?;
-
-            let mut tray_builder = TrayIconBuilder::new()
-                .tooltip("Paperbat — Free Offline PDF Studio (Click to open)")
-                .menu(&tray_menu)
-                .show_menu_on_left_click(false)
-                .on_menu_event(|app, event| match event.id().as_ref() {
-                    "show" => show_main_window(app),
-                    "open_pdf" => {
-                        show_main_window(app);
-                        let _ = app.emit("tray-action", "open_pdf");
-                    }
-                    "combine_pdfs" => {
-                        show_main_window(app);
-                        let _ = app.emit("tray-action", "combine_pdfs");
-                    }
-                    "images_to_pdf" => {
-                        show_main_window(app);
-                        let _ = app.emit("tray-action", "images_to_pdf");
-                    }
-                    "quit" => {
-                        cleanup_session_temp();
-                        app.exit(0);
-                    }
-                    _ => {}
-                })
-                .on_tray_icon_event(|tray, event| {
-                    if let TrayIconEvent::Click {
-                        button: MouseButton::Left,
-                        button_state: MouseButtonState::Up,
-                        ..
-                    } = event
-                    {
-                        show_main_window(tray.app_handle());
-                    }
-                });
-
-            if let Ok(app_icon) =
-                tauri::image::Image::from_bytes(include_bytes!("../icons/icon.png"))
+            #[cfg(not(target_os = "android"))]
             {
-                if let Some(window) = app.get_webview_window("main") {
-                    let _ = window.set_icon(app_icon.clone());
+                let show_item = MenuItem::with_id(app, "show", "Open Paperbat", true, None::<&str>)?;
+                let open_item = MenuItem::with_id(app, "open_pdf", "Open PDF…", true, None::<&str>)?;
+                let combine_item =
+                    MenuItem::with_id(app, "combine_pdfs", "Combine PDFs…", true, None::<&str>)?;
+                let images_item =
+                    MenuItem::with_id(app, "images_to_pdf", "Images → PDF…", true, None::<&str>)?;
+                let sep = PredefinedMenuItem::separator(app)?;
+                let quit_item = MenuItem::with_id(app, "quit", "Quit Paperbat", true, None::<&str>)?;
+                let tray_menu = Menu::with_items(
+                    app,
+                    &[
+                        &show_item,
+                        &sep,
+                        &open_item,
+                        &combine_item,
+                        &images_item,
+                        &sep,
+                        &quit_item,
+                    ],
+                )?;
+
+                let mut tray_builder = TrayIconBuilder::new()
+                    .tooltip("Paperbat — Free Offline PDF Studio (Click to open)")
+                    .menu(&tray_menu)
+                    .show_menu_on_left_click(false)
+                    .on_menu_event(|app, event| match event.id().as_ref() {
+                        "show" => show_main_window(app),
+                        "open_pdf" => {
+                            show_main_window(app);
+                            let _ = app.emit("tray-action", "open_pdf");
+                        }
+                        "combine_pdfs" => {
+                            show_main_window(app);
+                            let _ = app.emit("tray-action", "combine_pdfs");
+                        }
+                        "images_to_pdf" => {
+                            show_main_window(app);
+                            let _ = app.emit("tray-action", "images_to_pdf");
+                        }
+                        "quit" => {
+                            cleanup_session_temp();
+                            app.exit(0);
+                        }
+                        _ => {}
+                    })
+                    .on_tray_icon_event(|tray, event| {
+                        if let TrayIconEvent::Click {
+                            button: MouseButton::Left,
+                            button_state: MouseButtonState::Up,
+                            ..
+                        } = event
+                        {
+                            show_main_window(tray.app_handle());
+                        }
+                    });
+
+                if let Ok(app_icon) =
+                    tauri::image::Image::from_bytes(include_bytes!("../icons/icon.png"))
+                {
+                    if let Some(window) = app.get_webview_window("main") {
+                        let _ = window.set_icon(app_icon.clone());
+                    }
+                    tray_builder = tray_builder.icon(app_icon);
+                } else if let Some(icon) = app.default_window_icon() {
+                    tray_builder = tray_builder.icon(icon.clone());
                 }
-                tray_builder = tray_builder.icon(app_icon);
-            } else if let Some(icon) = app.default_window_icon() {
-                tray_builder = tray_builder.icon(icon.clone());
-            }
-            if tray_builder.build(app).is_ok() {
-                TRAY_ACTIVE.store(true, Ordering::SeqCst);
+                if tray_builder.build(app).is_ok() {
+                    TRAY_ACTIVE.store(true, Ordering::SeqCst);
+                }
             }
             Ok(())
         })
