@@ -1008,14 +1008,17 @@ pub fn run() {
         .setup(|app| {
             #[cfg(not(target_os = "android"))]
             {
-                let show_item = MenuItem::with_id(app, "show", "Open Paperbat", true, None::<&str>)?;
-                let open_item = MenuItem::with_id(app, "open_pdf", "Open PDF…", true, None::<&str>)?;
+                let show_item =
+                    MenuItem::with_id(app, "show", "Open Paperbat", true, None::<&str>)?;
+                let open_item =
+                    MenuItem::with_id(app, "open_pdf", "Open PDF…", true, None::<&str>)?;
                 let combine_item =
                     MenuItem::with_id(app, "combine_pdfs", "Combine PDFs…", true, None::<&str>)?;
                 let images_item =
                     MenuItem::with_id(app, "images_to_pdf", "Images → PDF…", true, None::<&str>)?;
                 let sep = PredefinedMenuItem::separator(app)?;
-                let quit_item = MenuItem::with_id(app, "quit", "Quit Paperbat", true, None::<&str>)?;
+                let quit_item =
+                    MenuItem::with_id(app, "quit", "Quit Paperbat", true, None::<&str>)?;
                 let tray_menu = Menu::with_items(
                     app,
                     &[
