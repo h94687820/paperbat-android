@@ -21,10 +21,8 @@ impl<R: Runtime> AndroidFileImport<R> {
 pub fn plugin<R: Runtime>() -> TauriPlugin<R> {
     Builder::new("paperbat-file-import")
         .setup(|app, api| {
-            let handle = api.register_android_plugin(
-                "dev.paperbat.pdf",
-                "PaperbatFileImportPlugin",
-            )?;
+            let handle =
+                api.register_android_plugin("dev.paperbat.pdf", "PaperbatFileImportPlugin")?;
             app.manage(AndroidFileImport(handle));
             Ok(())
         })

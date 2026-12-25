@@ -266,10 +266,7 @@ async fn cmd_copy_file(from: String, to: String) -> Result<(), String> {
 }
 
 #[tauri::command]
-async fn cmd_import_android_file(
-    app: tauri::AppHandle,
-    uri: String,
-) -> Result<String, String> {
+async fn cmd_import_android_file(app: tauri::AppHandle, uri: String) -> Result<String, String> {
     if !uri.starts_with("content://") {
         return Ok(uri);
     }
