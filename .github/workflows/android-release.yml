@@ -1,0 +1,183 @@
+name: Paperbat Mobile Release
+
+on:
+  push:
+    tags:
+      - "mobile-v*"
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Existing tag to build and publish (e.g. mobile-v1.1.4)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  android-release:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out release source
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.release_tag || github.ref }}
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install Android SDK and NDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          export ANDROID_SDK_ROOT="$ANDROID_HOME"
+          SDKMANAGER="$(find "$ANDROID_HOME" -type f -path '*/bin/sdkmanager' -print -quit)"
+          if [ -z "$SDKMANAGER" ]; then
+            echo "::error::sdkmanager was not found under $ANDROID_HOME"
+            exit 1
+          fi
+          echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
+          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses <<< y
+          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" "platform-tools" "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
+
+      - name: Install Rust Android targets
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,wasm32-unknown-unknown
+
+      - name: Install Trunk and Tauri CLI
+        run: |
+          cargo install trunk --version 0.22.2 --locked
+          cargo install tauri-cli --version 2.13.0 --locked
+
+      - name: Initialize Android project
+        working-directory: apps/desktop/src-tauri
+        run: cargo tauri android init --ci
+
+      - name: Install Android document import and immersive navigation bridges
+        working-directory: apps/desktop/src-tauri
+        shell: bash
+        run: |
+          set -euo pipefail
+          MAIN_ACTIVITY="$(find gen/android/app/src/main/java -name 'MainActivity.kt' -print -quit)"
+          if [ -z "$MAIN_ACTIVITY" ]; then
+            echo "::error::Could not locate generated Tauri MainActivity.kt"
+            exit 1
+          fi
+          PACKAGE="$(sed -n 's/^package[[:space:]]\+//p' "$MAIN_ACTIVITY" | head -n1 | tr -d '\r')"
+          if [ -z "$PACKAGE" ]; then
+            echo "::error::Could not determine Android application package"
+            exit 1
+          fi
+          PACKAGE_DIR="gen/android/app/src/main/java/${PACKAGE//./\/}"
+          mkdir -p "$PACKAGE_DIR"
+          cp android/PaperbatFileImportPlugin.kt "$PACKAGE_DIR/PaperbatFileImportPlugin.kt"
+
+          python3 - "$MAIN_ACTIVITY" <<'PY'
+          from pathlib import Path
+          import re
+          import sys
+
+          path = Path(sys.argv[1])
+          source = path.read_text()
+          marker = "PAPERBAT_IMMERSIVE_NAVIGATION"
+          if marker not in source:
+              pattern = r"class MainActivity\s*:\s*TauriActivity\s*\(\s*\)\s*\{"
+              match = re.search(pattern, source)
+              if not match:
+                  raise SystemExit("Could not locate generated Tauri MainActivity class")
+              implementation = """
+              // PAPERBAT_IMMERSIVE_NAVIGATION
+              private fun hideNavigationBar() {
+                  if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+                      window.insetsController?.let { controller ->
+                          controller.hide(android.view.WindowInsets.Type.navigationBars())
+                          controller.systemBarsBehavior =
+                              android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                      }
+                  } else {
+                      @Suppress("DEPRECATION")
+                      window.decorView.systemUiVisibility =
+                          (android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                              or android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                              or android.view.View.SYSTEM_UI_FLAG_LAYOUT_STABLE)
+                  }
+              }
+
+              override fun onResume() {
+                  super.onResume()
+                  hideNavigationBar()
+              }
+
+              override fun onWindowFocusChanged(hasFocus: Boolean) {
+                  super.onWindowFocusChanged(hasFocus)
+                  if (hasFocus) hideNavigationBar()
+              }
+              """
+              source = source[:match.end()] + implementation + source[match.end():]
+              path.write_text(source)
+          PY
+
+      - name: Build ARM64 APK
+        working-directory: apps/desktop/src-tauri
+        env:
+          RUSTFLAGS: "--remap-path-prefix=${{ github.workspace }}=/paperbat"
+        run: cargo tauri android build --apk --target aarch64
+
+      - name: Sign and verify release APK
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            if [ -z "${!name:-}" ]; then
+              echo "::error::Required release signing secret $name is missing. Refusing to publish an unsigned APK."
+              exit 1
+            fi
+          done
+
+          APK="$(find apps/desktop/src-tauri/gen/android/app/build/outputs/apk -type f -name '*.apk' -print -quit)"
+          if [ -z "$APK" ]; then
+            echo "::error::No APK was produced"
+            exit 1
+          fi
+
+          mkdir -p release-assets
+          KEYSTORE="$RUNNER_TEMP/paperbat-mobile-release.keystore"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
+          chmod 600 "$KEYSTORE"
+          keytool -list -keystore "$KEYSTORE" -storepass:env ANDROID_KEYSTORE_PASSWORD -alias "$ANDROID_KEY_ALIAS" >/dev/null
+
+          SIGNED_APK="release-assets/Paperbat-Mobile-1.1.4-arm64.apk"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" sign \
+            --ks "$KEYSTORE" \
+            --ks-key-alias "$ANDROID_KEY_ALIAS" \
+            --ks-pass env:ANDROID_KEYSTORE_PASSWORD \
+            --key-pass env:ANDROID_KEY_PASSWORD \
+            --out "$SIGNED_APK" \
+            "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$SIGNED_APK"
+          sha256sum "$SIGNED_APK" > release-assets/SHA256SUMS.txt
+          cp MOBILE.md release-assets/README-Paperbat-Mobile.md
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ inputs.release_tag || github.ref_name }}
+          name: Paperbat Mobile ${{ inputs.release_tag || github.ref_name }}
+          body_path: MOBILE_RELEASE_NOTES.md
+          files: release-assets/*
+          draft: false
+          prerelease: false
