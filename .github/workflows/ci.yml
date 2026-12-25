@@ -124,10 +124,40 @@ jobs:
             apps/desktop/src-ui/dist
             apps/desktop/src-tauri/gen/android
           key: paperbat-android-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}-built-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Sign APK with temporary debug key for device testing
+        if: success()
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="$(find apps/desktop/src-tauri/gen/android/app/build/outputs/apk -type f -name '*.apk' -print -quit)"
+          if [ -z "$APK" ]; then
+            echo "::error::No APK was produced"
+            exit 1
+          fi
+          KEYSTORE="$RUNNER_TEMP/paperbat-debug.keystore"
+          keytool -genkeypair -v \
+            -keystore "$KEYSTORE" \
+            -storepass android \
+            -keypass android \
+            -alias androiddebugkey \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
+          APKSIGNER="$ANDROID_HOME/build-tools/35.0.0/apksigner"
+          SIGNED_APK="$RUNNER_TEMP/paperbat-android-arm64-debug-signed.apk"
+          "$APKSIGNER" sign \
+            --ks "$KEYSTORE" \
+            --ks-key-alias androiddebugkey \
+            --ks-pass pass:android \
+            --key-pass pass:android \
+            --out "$SIGNED_APK" \
+            "$APK"
+          "$APKSIGNER" verify --verbose "$SIGNED_APK"
+          mkdir -p artifacts
+          cp "$SIGNED_APK" artifacts/paperbat-android-arm64-debug-signed.apk
       - name: Upload Android APK
         if: success()
         uses: actions/upload-artifact@v7
         with:
-          name: paperbat-android-arm64
-          path: apps/desktop/src-tauri/gen/android/app/build/outputs/apk/**/*.apk
+          name: paperbat-android-arm64-installable
+          path: artifacts/paperbat-android-arm64-debug-signed.apk
           if-no-files-found: error
