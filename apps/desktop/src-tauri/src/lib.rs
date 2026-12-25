@@ -24,8 +24,9 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use tauri::WindowEvent;
 #[cfg(target_os = "android")]
 mod android_file_import;
+use tauri::Manager;
 #[cfg(not(target_os = "android"))]
-use tauri::{Emitter, Manager};
+use tauri::Emitter;
 #[cfg(not(target_os = "android"))]
 use tauri::{
     menu::{Menu, MenuItem, PredefinedMenuItem},
