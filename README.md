@@ -6,14 +6,14 @@
   </picture>
 </p>
 
-<p align="center"><b>Free, 100% offline Adobe Acrobat alternative — Desktop PDF Studio, CLI &amp; 22-Tool MCP Server in pure Rust.</b></p>
+<p align="center"><b>Paperbat Mobile for Android — a lightweight, 100% offline PDF studio powered by the shared pure-Rust Paperbat engine. No account or cloud service required.</b></p>
 
 <p align="center">
   <a href="https://github.com/TargetZero1/paperbat/releases/latest"><img src="https://img.shields.io/github/v/release/TargetZero1/paperbat?color=e5484d&amp;label=release" alt="Release"></a>
   <img src="https://img.shields.io/badge/unsafe_code-forbid-34d399" alt="forbid(unsafe_code)">
   <img src="https://img.shields.io/badge/100%25%20offline-zero%20telemetry-22c55e" alt="100% Offline, Zero Telemetry">
   <img src="https://img.shields.io/badge/Rust-2024%20Edition-e05a3a" alt="Rust 2024">
-  <img src="https://img.shields.io/badge/Windows%20Installer-4.63%20MB-38bdf8" alt="4.63 MB Installer">
+  <img src="https://img.shields.io/badge/Android%20App-15%20MB-38bdf8" alt="Android app approximately 15 MB">
   <img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License">
 </p>
 
@@ -55,7 +55,7 @@ Not just a viewer: pure-Rust **Word (`.docx`), Markdown &amp; HTML export**, **0
 <td width="33%" valign="top">
 
 ### Humans &amp; AI Agents
-One `#![forbid(unsafe_code)]` Rust engine powers the **4.63 MB** Tauri 2 + pure-Rust Leptos WASM Desktop Studio (with Windows System Tray, pinch-to-zoom, Presentation Mode &amp; PDF Spaces), a **30-command CLI**, and a built-in **22-tool stdio MCP server** — 100% offline, zero accounts, zero telemetry.
+The shared `#![forbid(unsafe_code)]` Rust engine also powers **Paperbat Mobile for Android**: a lightweight touch-friendly PDF studio of approximately **15 MB**, designed for offline use without accounts or cloud services. The upstream project additionally provides a desktop studio, CLI, and MCP server.
 
 </td>
 </tr>
@@ -73,6 +73,19 @@ Most free PDF apps stop at viewing, merging, and simple annotations — leaving 
 - **Visual Pixel + Text Compare (Redline Diff)**: compare two revisions side-by-side to get an exact `% pixels changed` metric, added/removed text lines, and a magenta visual-diff PNG overlay — natively inspectable by vision-capable AI models over MCP.
 - **Legal, Office &amp; Multi-Document Workflows**: sequential **Bates numbering** (`EXH-000001`), headers/footers/page numbers, `/CropBox` margin cropping, image-downsampling compression (`light` / `balanced` / `extreme`), **PDF Spaces** (*"Work across files"* with cross-file search), 4 built-in pure-Rust templates, and **14.6 ms offline extractive summaries** with zero API keys.
 - **Strict memory safety (`#![forbid(unsafe_code)]`)**: `crates/pdf-core` forbids `unsafe` at compile time, combining pure-Rust `hayro` rasterization (embedded fonts &amp; CMaps) and `lopdf` structural editing with zero C/C++ PDFium or Poppler DLLs.
+
+---
+
+## Paperbat Mobile (Android)
+
+Paperbat Mobile is the Android edition of Paperbat, adapted for phones with touch-friendly controls and Android document-picker support. It works locally without requiring an account or a cloud service.
+
+- **Platform:** Android (ARM64 / `arm64-v8a`).
+- **App footprint:** approximately **15 MB** for the unpacked app; the installed footprint may be larger depending on the device.
+- **Privacy:** documents are processed on-device; no account is required.
+- **Navigation:** immersive full-screen mode keeps Android's system navigation bar out of the way while using the app.
+
+For Android-specific installation instructions and release details, see [MOBILE.md](MOBILE.md) and [GitHub Releases](https://github.com/h94687820/paperbat-android/releases).
 
 ---
 
