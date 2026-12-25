@@ -21,9 +21,9 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use tauri::WindowEvent;
 #[cfg(not(target_os = "android"))]
 use tauri::{Emitter, Manager};
-use tauri::WindowEvent;
 #[cfg(not(target_os = "android"))]
 use tauri::{
     menu::{Menu, MenuItem, PredefinedMenuItem},
