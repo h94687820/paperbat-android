@@ -144,11 +144,6 @@ jobs:
                   }
               }
 
-              override fun onCreate(savedInstanceState: android.os.Bundle?) {
-                  super.onCreate(savedInstanceState)
-                  hideNavigationBar()
-              }
-
               override fun onResume() {
                   super.onResume()
                   hideNavigationBar()
