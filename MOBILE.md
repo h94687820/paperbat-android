@@ -27,7 +27,7 @@ The first Android release is planned under tag `mobile-v1.1.4`.
 3. If Android asks, allow installation from the source you used to download it.
 4. Complete installation and open Paperbat Mobile.
 
-Only ARM64 Android devices are targeted by the current build.
+Only Android devices with the `arm64-v8a` CPU architecture are supported by this build.
 
 ## Privacy and connectivity
 
