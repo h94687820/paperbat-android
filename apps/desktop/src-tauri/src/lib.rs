@@ -21,7 +21,9 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
-use tauri::{Emitter, Manager, WindowEvent};
+#[cfg(not(target_os = "android"))]
+use tauri::{Emitter, Manager};
+use tauri::WindowEvent;
 #[cfg(not(target_os = "android"))]
 use tauri::{
     menu::{Menu, MenuItem, PredefinedMenuItem},
@@ -134,12 +136,22 @@ fn cleanup_session_temp() {
 
 #[tauri::command]
 fn cmd_toggle_fullscreen(app: tauri::AppHandle) -> Result<bool, String> {
-    if let Some(window) = app.get_webview_window("main") {
-        let cur = window.is_fullscreen().unwrap_or(false);
-        window.set_fullscreen(!cur).map_err(|e| e.to_string())?;
-        Ok(!cur)
-    } else {
+    #[cfg(target_os = "android")]
+    {
+        let _ = app;
+        // Android does not expose Tauri's desktop fullscreen window API.
+        // Keep the command registered so the shared frontend remains compatible.
         Ok(false)
+    }
+    #[cfg(not(target_os = "android"))]
+    {
+        if let Some(window) = app.get_webview_window("main") {
+            let cur = window.is_fullscreen().unwrap_or(false);
+            window.set_fullscreen(!cur).map_err(|e| e.to_string())?;
+            Ok(!cur)
+        } else {
+            Ok(false)
+        }
     }
 }
 
