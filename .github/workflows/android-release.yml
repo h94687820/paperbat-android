@@ -4,12 +4,6 @@ on:
   push:
     tags:
       - "mobile-v*"
-  workflow_dispatch:
-    inputs:
-      release_tag:
-        description: "Existing tag to build and publish (e.g. mobile-v1.1.4)"
-        required: true
-        type: string
 
 permissions:
   contents: write
@@ -21,7 +15,7 @@ jobs:
       - name: Check out release source
         uses: actions/checkout@v7
         with:
-          ref: ${{ inputs.release_tag || github.ref }}
+          ref: ${{ github.ref }}
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -169,14 +163,14 @@ jobs:
             --out "$SIGNED_APK" \
             "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$SIGNED_APK"
-          sha256sum "$SIGNED_APK" > release-assets/SHA256SUMS.txt
+          (cd release-assets && sha256sum Paperbat-Mobile-1.1.4-arm64.apk > SHA256SUMS.txt)
           cp MOBILE.md release-assets/README-Paperbat-Mobile.md
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v3
         with:
-          tag_name: ${{ inputs.release_tag || github.ref_name }}
-          name: Paperbat Mobile ${{ inputs.release_tag || github.ref_name }}
+          tag_name: ${{ github.ref_name }}
+          name: Paperbat Mobile ${{ github.ref_name }}
           body_path: MOBILE_RELEASE_NOTES.md
           files: release-assets/*
           draft: false
