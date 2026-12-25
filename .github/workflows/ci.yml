@@ -122,7 +122,7 @@ jobs:
           source = path.read_text()
           marker = "PAPERBAT_IMMERSIVE_NAVIGATION"
           if marker not in source:
-              pattern = r"class MainActivity\\s*:\\s*TauriActivity\\s*\\(\\s*\\)\\s*\\{"
+              pattern = r"class MainActivity\s*:\s*TauriActivity\s*\(\s*\)\s*\{"
               match = re.search(pattern, source)
               if not match:
                   raise SystemExit("Could not locate the generated Tauri MainActivity class")
