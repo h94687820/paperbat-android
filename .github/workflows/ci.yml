@@ -95,6 +95,23 @@ jobs:
           else
             echo "Restored generated Android project; skipping initialization."
           fi
+      - name: Install Android document import plugin
+        working-directory: apps/desktop/src-tauri
+        run: |
+          MAIN_ACTIVITY="$(find gen/android/app/src/main/java -name 'MainActivity.kt' -print -quit)"
+          if [ -z "$MAIN_ACTIVITY" ]; then
+            echo "::error::Could not locate generated Tauri MainActivity.kt"
+            exit 1
+          fi
+          PACKAGE="$(sed -n 's/^package[[:space:]]\+//p' "$MAIN_ACTIVITY" | head -n1 | tr -d '\r')"
+          if [ -z "$PACKAGE" ]; then
+            echo "::error::Could not determine Android application package"
+            exit 1
+          fi
+          PACKAGE_DIR="gen/android/app/src/main/java/${PACKAGE//./\/}"
+          mkdir -p "$PACKAGE_DIR"
+          cp android/PaperbatFileImportPlugin.kt "$PACKAGE_DIR/PaperbatFileImportPlugin.kt"
+          echo "Installed Paperbat Android file import bridge in $PACKAGE_DIR"
       - name: Save prepared Android checkpoint
         if: always()
         uses: actions/cache/save@v4

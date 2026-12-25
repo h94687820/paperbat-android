@@ -22,6 +22,8 @@ use std::path::PathBuf;
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use tauri::WindowEvent;
+#[cfg(target_os = "android")]
+mod android_file_import;
 #[cfg(not(target_os = "android"))]
 use tauri::{Emitter, Manager};
 #[cfg(not(target_os = "android"))]
@@ -260,6 +262,27 @@ async fn cmd_copy_file(from: String, to: String) -> Result<(), String> {
     })
     .await
     .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn cmd_import_android_file(
+    app: tauri::AppHandle,
+    uri: String,
+) -> Result<String, String> {
+    if !uri.starts_with("content://") {
+        return Ok(uri);
+    }
+    #[cfg(target_os = "android")]
+    {
+        return app
+            .state::<android_file_import::AndroidFileImport<tauri::Wry>>()
+            .import_file(&uri);
+    }
+    #[cfg(not(target_os = "android"))]
+    {
+        let _ = app;
+        Ok(uri)
+    }
 }
 
 #[tauri::command]
@@ -1003,6 +1026,9 @@ pub fn run() {
         .manage(PdfRenderCache::new())
         .plugin(tauri_plugin_dialog::init());
 
+    #[cfg(target_os = "android")]
+    let builder = builder.plugin(android_file_import::plugin());
+
     #[cfg(not(target_os = "android"))]
     let builder = builder.plugin(tauri_plugin_single_instance::init(|app, argv, cwd| {
         show_main_window(app);
@@ -1112,6 +1138,7 @@ pub fn run() {
             cmd_quit_app,
             cmd_create_temp_output,
             cmd_copy_file,
+            cmd_import_android_file,
             cmd_inspect_pdf,
             cmd_render_page,
             cmd_extract_text,

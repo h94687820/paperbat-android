@@ -263,6 +263,31 @@ pub fn format_bytes(bytes: u64) -> String {
 // Native Tauri Dialog Helpers (`plugin:dialog|open` & `plugin:dialog|save`)
 // ---------------------------------------------------------------------------
 
+// Android's document picker returns SAF content:// URIs, not filesystem paths.
+// Copy those streams into app-private cache before passing them to pdf-core.
+async fn normalize_selected_path(path: String) -> Option<String> {
+    if path.starts_with("content://") {
+        tauri_invoke(
+            "cmd_import_android_file",
+            &serde_json::json!({ "uri": path }),
+        )
+        .await
+        .ok()
+    } else {
+        Some(path)
+    }
+}
+
+async fn normalize_selected_paths(paths: Vec<String>) -> Vec<String> {
+    let mut normalized = Vec::with_capacity(paths.len());
+    for path in paths {
+        if let Some(path) = normalize_selected_path(path).await {
+            normalized.push(path);
+        }
+    }
+    normalized
+}
+
 pub async fn pick_open_pdf() -> Option<String> {
     let args = serde_json::json!({
         "options": {
@@ -276,7 +301,7 @@ pub async fn pick_open_pdf() -> Option<String> {
         }
     });
     let val: serde_json::Value = tauri_invoke("plugin:dialog|open", &args).await.ok()?;
-    val.as_str().map(ToString::to_string)
+    normalize_selected_path(val.as_str()?.to_string()).await
 }
 
 pub async fn pick_multiple_pdfs() -> Vec<String> {
@@ -290,7 +315,7 @@ pub async fn pick_multiple_pdfs() -> Vec<String> {
     let Ok(val) = tauri_invoke::<serde_json::Value, _>("plugin:dialog|open", &args).await else {
         return Vec::new();
     };
-    if let Some(arr) = val.as_array() {
+    let paths = if let Some(arr) = val.as_array() {
         arr.iter()
             .filter_map(|v| v.as_str().map(ToString::to_string))
             .collect()
@@ -298,7 +323,8 @@ pub async fn pick_multiple_pdfs() -> Vec<String> {
         vec![s.to_string()]
     } else {
         Vec::new()
-    }
+    };
+    normalize_selected_paths(paths).await
 }
 
 pub async fn pick_images() -> Vec<String> {
@@ -312,7 +338,7 @@ pub async fn pick_images() -> Vec<String> {
     let Ok(val) = tauri_invoke::<serde_json::Value, _>("plugin:dialog|open", &args).await else {
         return Vec::new();
     };
-    if let Some(arr) = val.as_array() {
+    let paths = if let Some(arr) = val.as_array() {
         arr.iter()
             .filter_map(|v| v.as_str().map(ToString::to_string))
             .collect()
@@ -320,7 +346,8 @@ pub async fn pick_images() -> Vec<String> {
         vec![s.to_string()]
     } else {
         Vec::new()
-    }
+    };
+    normalize_selected_paths(paths).await
 }
 
 pub async fn pick_single_image() -> Option<String> {
@@ -332,7 +359,7 @@ pub async fn pick_single_image() -> Option<String> {
         }
     });
     let val: serde_json::Value = tauri_invoke("plugin:dialog|open", &args).await.ok()?;
-    val.as_str().map(ToString::to_string)
+    normalize_selected_path(val.as_str()?.to_string()).await
 }
 
 pub async fn pick_output_dir() -> Option<String> {
