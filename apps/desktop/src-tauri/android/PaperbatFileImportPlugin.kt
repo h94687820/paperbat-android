@@ -69,7 +69,7 @@ class PaperbatFileImportPlugin(private val activity: Activity) : Plugin(activity
                 throw IOException("The selected document is empty or unreadable")
             }
 
-            invoke.resolve(destination.absolutePath)
+            invoke.resolveObject(destination.absolutePath)
         } catch (error: Exception) {
             invoke.reject(error.message ?: "Could not import the selected Android document")
         }
