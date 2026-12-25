@@ -68,7 +68,19 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-linux-android,wasm32-unknown-unknown
-      - uses: Swatinem/rust-cache@v2
+      - name: Restore Android build checkpoint
+        uses: actions/cache@v4
+        with:
+          path: |
+            target
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            apps/desktop/src-tauri/gen/android/.gradle
+            apps/desktop/src-tauri/gen/android/app/build
+          key: paperbat-android-build-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            paperbat-android-build-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}-
+            paperbat-android-build-${{ runner.os }}-
       - name: Install Trunk and Tauri CLI
         run: |
           cargo install trunk --version 0.22.2 --locked
