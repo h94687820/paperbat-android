@@ -87,6 +87,8 @@ Paperbat Mobile is the Android edition of Paperbat, adapted for phones with touc
 
 For Android-specific installation instructions and release details, see [MOBILE.md](MOBILE.md) and [GitHub Releases](https://github.com/h94687820/paperbat-android/releases).
 
+**Android port developed and maintained by KiiluaXSR.** This is an independent contribution based on the original Paperbat project. Original MIT license and copyright notices are preserved.
+
 ---
 
 ## Desktop Studio
