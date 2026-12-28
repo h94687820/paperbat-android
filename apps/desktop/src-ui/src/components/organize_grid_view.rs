@@ -110,6 +110,8 @@ pub fn OrganizeGridView(
     // Windows while native file dropping is enabled (see page_drag).
     let drag = PageDrag::new("organize", DragAxis::Grid, ".organize-scroll");
     let (card_size, set_card_size) = signal::<i32>(195);
+    let touch_press_origin = StoredValue::new_local(None::<(f64, f64, f64)>);
+    let touch_range_selection_applied = StoredValue::new(false);
     let menu = RwSignal::new(None::<PageMenuState>);
     let (move_to_input, set_move_to_input) = signal(String::new());
     let (select_range_input, set_select_range_input) = signal(String::new());
@@ -988,6 +990,7 @@ pub fn OrganizeGridView(
                                 let thumb = thumbs.get(&item.source_page).cloned();
                                 let rot = normalize_rotation(item.rotate_delta);
                                 let item_id_click = item.id.clone();
+                                let item_id_touch = item.id.clone();
 
                                 let mut card_class = String::from("organize-card");
                                 if is_selected {
@@ -1020,6 +1023,9 @@ pub fn OrganizeGridView(
                                             style=card_style
                                             data-page-drag=format!("organize:{index}")
                                             on:pointerdown=move |ev: leptos::ev::PointerEvent| {
+                                                if ev.pointer_type() == "touch" {
+                                                    touch_range_selection_applied.set_value(false);
+                                                }
                                                 drag.pointer_down(&ev, index, !busy.get_untracked());
                                             }
                                             on:pointermove=move |ev: leptos::ev::PointerEvent| {
@@ -1037,12 +1043,16 @@ pub fn OrganizeGridView(
                                                 if drag.take_suppress_click() {
                                                     return;
                                                 }
-                                                handle_card_click(
-                                                    index,
-                                                    item_id_click.clone(),
-                                                    ev.shift_key(),
-                                                    ev.ctrl_key() || ev.meta_key(),
-                                                );
+                                                if touch_range_selection_applied.get_value() {
+                                                    touch_range_selection_applied.set_value(false);
+                                                } else {
+                                                    handle_card_click(
+                                                        index,
+                                                        item_id_click.clone(),
+                                                        ev.shift_key(),
+                                                        ev.ctrl_key() || ev.meta_key(),
+                                                    );
+                                                }
                                             }
                                             on:contextmenu=move |ev: leptos::ev::MouseEvent| {
                                                 ev.prevent_default();
@@ -1054,7 +1064,47 @@ pub fn OrganizeGridView(
                                                 );
                                             }
                                         >
-                                            <div class="organize-thumb-wrap">
+                                            <div
+                                                class="organize-thumb-wrap"
+                                                on:pointerdown=move |ev: leptos::ev::PointerEvent| {
+                                                    if ev.pointer_type() == "touch" {
+                                                        touch_press_origin.set_value(Some((
+                                                            js_sys::Date::now(),
+                                                            ev.client_x() as f64,
+                                                            ev.client_y() as f64,
+                                                        )));
+                                                        touch_range_selection_applied.set_value(false);
+                                                    }
+                                                }
+                                                on:pointermove=move |ev: leptos::ev::PointerEvent| {
+                                                    if ev.pointer_type() == "touch"
+                                                        && let Some((_, start_x, start_y)) = touch_press_origin.get_value()
+                                                    {
+                                                        let dx = ev.client_x() as f64 - start_x;
+                                                        let dy = ev.client_y() as f64 - start_y;
+                                                        if dx * dx + dy * dy > 144.0 {
+                                                            touch_press_origin.set_value(None);
+                                                        }
+                                                    }
+                                                }
+                                                on:pointerup=move |ev: leptos::ev::PointerEvent| {
+                                                    if ev.pointer_type() == "touch" {
+                                                        if let Some((started, _, _)) = touch_press_origin.get_value()
+                                                            && js_sys::Date::now() - started >= 500.0
+                                                        {
+                                                            ev.prevent_default();
+                                                            touch_range_selection_applied.set_value(true);
+                                                            handle_card_click(index, item_id_touch.clone(), true, false);
+                                                        }
+                                                        touch_press_origin.set_value(None);
+                                                    }
+                                                }
+                                                on:pointercancel=move |_| {
+                                                    touch_press_origin.set_value(None);
+                                                    touch_range_selection_applied.set_value(false);
+                                                }
+                                                on:contextmenu=move |ev: leptos::ev::MouseEvent| ev.prevent_default()
+                                            >
                                                 <span class="organize-check" aria-hidden="true">
                                                     {svg_icon(IC_CHECK, 13, "currentColor")}
                                                 </span>
