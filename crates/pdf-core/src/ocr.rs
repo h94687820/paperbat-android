@@ -1883,6 +1883,49 @@ where
         ));
     }
 
+    // Resolve the requested pages before probing OCR engines. If every selected
+    // page already has extractable text and force=false, no OCR backend is needed.
+    let page_map = doc.get_pages();
+    let total = page_map.len() as u32;
+    let target_pages: Vec<u32> = match opts.pages {
+        Some(list) if !list.is_empty() => {
+            for &p in list {
+                if p == 0 || p > total {
+                    return Err(PdfError::PageOutOfRange { page: p, total });
+                }
+            }
+            list.to_vec()
+        }
+        _ => (1..=total).collect(),
+    };
+    if !opts.force
+        && target_pages.iter().all(|page_num| {
+            page_map
+                .get(page_num)
+                .is_some_and(|&pid| !crate::layout::extract_page_text(&doc, pid).trim().is_empty())
+        })
+    {
+        if let Some(out_path) = output {
+            save_doc_atomic(&mut doc, out_path)?;
+        }
+        let pages = target_pages
+            .iter()
+            .map(|&page| OcrPageResult {
+                page,
+                word_count: 0,
+                text: String::new(),
+            })
+            .collect::<Vec<_>>();
+        return Ok(OcrResult {
+            engine_used: "none".to_string(),
+            language: opts.lang.trim().to_string(),
+            pages_processed: pages.len(),
+            total_words: 0,
+            text: String::new(),
+            pages,
+        });
+    }
+
     let req_engine = opts.engine.trim().to_ascii_lowercase();
     let tesseract_bin = find_tesseract_bin();
     let resolved_models = resolve_ocrs_models_dir(opts.models_dir);
@@ -1914,20 +1957,6 @@ where
     // Resolve Tesseract `auto` against the installed data (`eng`, else the
     // first installed recognition language) instead of assuming `eng` exists.
     let tesseract_lang = resolve_tesseract_language(&chosen_languages, opts.lang);
-
-    let page_map = doc.get_pages();
-    let total = page_map.len() as u32;
-    let target_pages: Vec<u32> = match opts.pages {
-        Some(list) if !list.is_empty() => {
-            for &p in list {
-                if p == 0 || p > total {
-                    return Err(PdfError::PageOutOfRange { page: p, total });
-                }
-            }
-            list.to_vec()
-        }
-        _ => (1..=total).collect(),
-    };
 
     #[cfg(feature = "ocr")]
     let ocrs_engine = if chosen_engine == "ocrs" {
