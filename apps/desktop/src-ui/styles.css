@@ -3363,3 +3363,257 @@ kbd,
     transform: none !important;
   }
 }
+
+
+/* ================= MOBILE SAFE-AREA + RESPONSIVE HOME =================
+   Reserve Android system-bar insets and prevent the fixed desktop home
+   sidebar from consuming most of a phone-width viewport. */
+.app-shell {
+  box-sizing: border-box;
+  height: 100vh;
+  height: 100dvh;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.chrome-bar,
+.chrome-left,
+.chrome-right {
+  min-width: 0;
+}
+
+.chrome-bar {
+  overflow: hidden;
+}
+
+.chrome-left {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+
+.chrome-left::-webkit-scrollbar {
+  display: none;
+}
+
+.chrome-left > * {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 700px) {
+  .chrome-bar {
+    min-height: 42px;
+    height: 42px;
+    padding: 0 6px;
+    gap: 5px;
+  }
+
+  .chrome-left {
+    flex: 1 1 auto;
+    gap: 3px;
+  }
+
+  .chrome-right {
+    flex: 0 0 auto;
+    gap: 3px;
+  }
+
+  .chrome-btn {
+    height: 32px;
+    padding: 0 7px;
+    gap: 4px;
+    font-size: 11px;
+  }
+
+  .chrome-btn span,
+  .chrome-btn kbd {
+    display: none;
+  }
+
+  .doc-tab {
+    max-width: 112px;
+    min-width: 0;
+    flex: 0 0 auto;
+  }
+
+  .lang-select {
+    max-width: 84px;
+    min-width: 0;
+  }
+
+  .home-layout {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .home-sidebar {
+    width: clamp(116px, 34vw, 148px) !important;
+    min-width: 116px;
+    padding: 10px 7px;
+    gap: 9px;
+  }
+
+  .brand-row {
+    gap: 6px;
+    padding-inline: 3px;
+    font-size: 13px;
+  }
+
+  .search-box {
+    min-width: 0;
+    padding-inline: 7px;
+  }
+
+  .search-box input {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .nav-item {
+    min-width: 0;
+    gap: 6px;
+    padding: 9px 7px;
+    font-size: 12px;
+  }
+
+  .nav-item span:not(.nav-item-badge) {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .home-main {
+    min-width: 0;
+    width: 0;
+    padding: 12px 10px 20px;
+    overflow-x: hidden;
+  }
+
+  .home-inner,
+  .home-left-col {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .home-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  .hero-banner {
+    padding: 15px 12px;
+    gap: 12px;
+    border-radius: 12px;
+  }
+
+  .hero-title {
+    font-size: clamp(17px, 5vw, 22px);
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  .hero-cards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .hero-card {
+    min-width: 0;
+    min-height: 0;
+    padding: 12px;
+  }
+
+  .suggested-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .template-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .status-bar {
+    min-height: 24px;
+    height: 24px;
+    padding-inline: 7px;
+    gap: 8px;
+    font-size: 10px;
+  }
+
+  .status-bar span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .status-bar span:last-child {
+    display: none;
+  }
+}
+
+/* Short landscape phones: use a real two-column home canvas with bounded
+   navigation width; inline persisted sidebar widths must not override it. */
+@media (orientation: landscape) and (max-height: 600px) {
+  .app-shell {
+    height: 100vh;
+    height: 100dvh;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .chrome-bar {
+    height: 40px;
+    min-height: 40px;
+    padding-inline: 7px;
+  }
+
+  .home-sidebar {
+    width: clamp(136px, 24vw, 188px) !important;
+    min-width: 136px;
+    padding: 9px 8px;
+  }
+
+  .home-main {
+    min-width: 0;
+    width: 0;
+    padding: 12px 14px 18px;
+    overflow-x: hidden;
+  }
+
+  .home-inner {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .home-grid {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: 10px;
+  }
+
+  .hero-banner {
+    padding: 14px;
+    gap: 10px;
+  }
+
+  .hero-title {
+    font-size: 20px;
+  }
+
+  .hero-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .hero-card {
+    min-width: 0;
+    padding: 9px;
+    overflow-wrap: anywhere;
+  }
+
+  .status-bar {
+    height: 22px;
+    min-height: 22px;
+  }
+}
