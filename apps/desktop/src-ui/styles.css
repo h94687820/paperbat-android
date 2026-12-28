@@ -2371,6 +2371,56 @@ kbd,
   cursor: not-allowed;
 }
 
+.rail-action-popover {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rail-popover-menu {
+  position: absolute;
+  right: calc(100% + 8px);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 70;
+  min-width: 168px;
+  max-width: min(220px, calc(100vw - 64px));
+  padding: 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  background: var(--bg-floating);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  box-shadow: var(--shadow-lg), var(--specular);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.rail-popover-menu button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.rail-popover-menu button:hover,
+.rail-popover-menu button:focus-visible {
+  outline: none;
+  background: var(--bg-panel-hover);
+}
+
 .page-pill-input {
   width: 32px;
   height: 26px;
@@ -3118,6 +3168,13 @@ kbd,
   .rail-group {
     gap: 3px;
     flex-shrink: 0;
+  }
+
+  .rail-popover-menu {
+    position: fixed;
+    right: 46px;
+    top: 50%;
+    transform: translateY(-50%);
   }
 
   .rail-btn {

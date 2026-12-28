@@ -1447,7 +1447,7 @@ pub fn App() -> impl IntoView {
             // Keyboard Shortcuts Cheat Sheet Modal
             <Show when=move || shortcuts_open.get()>
                 <div class="modal-backdrop" on:click=move |_| set_shortcuts_open.set(false)>
-                    <div class="modal" style="max-width:540px;width:92%" on:click=move |e| e.stop_propagation()>
+                    <div class="modal" style="max-width:680px;width:92%;max-height:82vh;overflow-y:auto" on:click=move |e| e.stop_propagation()>
                         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
                             <h3 style="margin:0">{move || i18n.t("shortcuts.title", "Keyboard Shortcuts")}</h3>
                             <button type="button" class="mini-btn" on:click=move |_| set_shortcuts_open.set(false)>
@@ -1458,7 +1458,7 @@ pub fn App() -> impl IntoView {
                             <div><kbd>"Ctrl+K"</kbd>" "{move || i18n.t("shortcuts.palette", "Command Palette")}</div>
                             <div><kbd>"Ctrl+O"</kbd>" "{move || i18n.t("shortcuts.open", "Open PDF")}</div>
                             <div><kbd>"Ctrl+S"</kbd>" / "<kbd>"Ctrl+Shift+S"</kbd>" "{move || i18n.t("shortcuts.save", "Save / As")}</div>
-                            <div><kbd>"Ctrl+Z"</kbd>" / "<kbd>"Ctrl+Y"</kbd>" "{move || i18n.t("shortcuts.undo_redo", "Undo / Redo")}</div>
+                            <div><kbd>"Ctrl+Z"</kbd>" / "<kbd>"Ctrl+Y"</kbd>" / "<kbd>"Ctrl+Shift+Z"</kbd>" "{move || i18n.t("shortcuts.undo_redo", "Undo / Redo")}</div>
                             <div><kbd>"Ctrl+F"</kbd>" "{move || i18n.t("shortcuts.find", "Find in PDF")}</div>
                             <div><kbd>"Ctrl+D"</kbd>" "{move || i18n.t("shortcuts.properties", "Edit Properties")}</div>
                             <div><kbd>"Ctrl+P"</kbd>" "{move || i18n.t("shortcuts.print", "Print PDF")}</div>
@@ -1471,6 +1471,16 @@ pub fn App() -> impl IntoView {
                             <div><kbd>"T"</kbd>" / "<kbd>"U"</kbd>" / "<kbd>"S"</kbd>" / "<kbd>"D"</kbd>" "{move || i18n.t("shortcuts.annotate", "Annotate")}</div>
                             <div><kbd>"F4"</kbd>" / "<kbd>"F8"</kbd>" "{move || i18n.t("shortcuts.sidebars", "Toggle Sidebars")}</div>
                             <div><kbd>"Ctrl+W"</kbd>" / "<kbd>"?"</kbd>" "{move || i18n.t("shortcuts.close_help", "Close Tab / Help")}</div>
+                            <div><kbd>"Ctrl+Q"</kbd>" "{move || i18n.t("shortcuts.quit", "Quit application")}</div>
+                            <div><kbd>"Ctrl+Shift+N"</kbd>" "{move || i18n.t("shortcuts.page_jump", "Focus page number")}</div>
+                            <div><kbd>"Home"</kbd>" / "<kbd>"End"</kbd>" "{move || i18n.t("shortcuts.first_last", "First / Last page")}</div>
+                            <div><kbd>"PageDown"</kbd>" / "<kbd>"ArrowRight"</kbd>" / "<kbd>"N"</kbd>" / "<kbd>"J"</kbd>" "{move || i18n.t("shortcuts.next_page", "Next page")}</div>
+                            <div><kbd>"PageUp"</kbd>" / "<kbd>"ArrowLeft"</kbd>" / "<kbd>"P"</kbd>" / "<kbd>"K"</kbd>" "{move || i18n.t("shortcuts.previous_page", "Previous page")}</div>
+                            <div><kbd>"ArrowDown"</kbd>" / "<kbd>"Enter"</kbd>" / "<kbd>"Space"</kbd>" "{move || i18n.t("shortcuts.scroll_down", "Scroll down / Next slide")}</div>
+                            <div><kbd>"ArrowUp"</kbd>" / "<kbd>"Shift+Space"</kbd>" "{move || i18n.t("shortcuts.scroll_up", "Scroll up / Previous slide")}</div>
+                            <div><kbd>"Escape"</kbd>" "{move || i18n.t("shortcuts.escape", "Close / Cancel current action")}</div>
+                            <div><kbd>"Shift+Click"</kbd>" "{move || i18n.t("shortcuts.range_select", "Select a page range in Organize")}</div>
+                            <div><kbd>"Long press"</kbd>" "{move || i18n.t("shortcuts.touch_range_select", "Touch: select a page range")}</div>
                         </div>
                     </div>
                 </div>

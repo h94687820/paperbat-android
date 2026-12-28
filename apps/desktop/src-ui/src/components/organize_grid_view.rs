@@ -461,6 +461,9 @@ pub fn OrganizeGridView(
                                         <div
                                             draggable="true"
                                             class=card_class
+                                            on:pointerdown=move |_| {
+                                                touch_range_selection_applied.set_value(false);
+                                            }
                                             on:dragstart=move |_| {
                                                 set_drag_index.set(Some(index));
                                             }
