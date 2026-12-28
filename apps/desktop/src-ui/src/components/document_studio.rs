@@ -4310,7 +4310,7 @@ pub fn DocumentStudio(
                                             set_rotate_menu_open.set(false);
                                         }
                                     >
-                                        {move || i18n.t("studio.rotate.clockwise", "Rotate clockwise")}
+                                        {move || i18n.t("org.rotate_right", "Rotate clockwise")}
                                     </button>
                                     <button
                                         type="button"
@@ -4325,7 +4325,7 @@ pub fn DocumentStudio(
                                             set_rotate_menu_open.set(false);
                                         }
                                     >
-                                        {move || i18n.t("studio.rotate.counterclockwise", "Rotate counterclockwise")}
+                                        {move || i18n.t("org.rotate_left", "Rotate counterclockwise")}
                                     </button>
                                 </div>
                             </Show>

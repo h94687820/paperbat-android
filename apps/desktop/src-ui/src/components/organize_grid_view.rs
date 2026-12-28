@@ -25,6 +25,8 @@ pub fn OrganizeGridView(
     let (drag_index, set_drag_index) = signal::<Option<usize>>(None);
     let (drag_over_index, set_drag_over_index) = signal::<Option<usize>>(None);
     let (card_size, set_card_size) = signal::<i32>(195);
+    let touch_press_origin = StoredValue::new_local(None::<(f64, f64, f64)>);
+    let touch_range_selection_applied = StoredValue::new(false);
 
     // Prune selection if pages change externally
     Effect::new(move |_| {
@@ -438,6 +440,7 @@ pub fn OrganizeGridView(
                                 let thumb = thumbs.get(&item.source_page).cloned();
                                 let rot = normalize_rotation(item.rotate_delta);
                                 let item_id_click = item.id.clone();
+                                let item_id_touch = item.id.clone();
 
                                 let mut card_class = String::from("organize-card");
                                 if is_selected {
@@ -483,10 +486,54 @@ pub fn OrganizeGridView(
                                                 set_drag_over_index.set(None);
                                             }
                                             on:click=move |ev| {
-                                                handle_card_click(index, item_id_click.clone(), ev.shift_key());
+                                                if touch_range_selection_applied.get_value() {
+                                                    touch_range_selection_applied.set_value(false);
+                                                } else {
+                                                    handle_card_click(index, item_id_click.clone(), ev.shift_key());
+                                                }
                                             }
                                         >
-                                            <div class="organize-thumb-wrap">
+                                            <div
+                                                class="organize-thumb-wrap"
+                                                on:pointerdown=move |ev: web_sys::PointerEvent| {
+                                                    if ev.pointer_type() == "touch" {
+                                                        touch_press_origin.set_value(Some((
+                                                            js_sys::Date::now(),
+                                                            ev.client_x() as f64,
+                                                            ev.client_y() as f64,
+                                                        )));
+                                                        touch_range_selection_applied.set_value(false);
+                                                    }
+                                                }
+                                                on:pointermove=move |ev: web_sys::PointerEvent| {
+                                                    if ev.pointer_type() == "touch"
+                                                        && let Some((_, start_x, start_y)) = touch_press_origin.get_value()
+                                                    {
+                                                        let dx = ev.client_x() as f64 - start_x;
+                                                        let dy = ev.client_y() as f64 - start_y;
+                                                        if dx * dx + dy * dy > 144.0 {
+                                                            touch_press_origin.set_value(None);
+                                                        }
+                                                    }
+                                                }
+                                                on:pointerup=move |ev: web_sys::PointerEvent| {
+                                                    if ev.pointer_type() == "touch" {
+                                                        if let Some((started, _, _)) = touch_press_origin.get_value()
+                                                            && js_sys::Date::now() - started >= 500.0
+                                                        {
+                                                            ev.prevent_default();
+                                                            touch_range_selection_applied.set_value(true);
+                                                            handle_card_click(index, item_id_touch.clone(), true);
+                                                        }
+                                                        touch_press_origin.set_value(None);
+                                                    }
+                                                }
+                                                on:pointercancel=move |_| {
+                                                    touch_press_origin.set_value(None);
+                                                    touch_range_selection_applied.set_value(false);
+                                                }
+                                                on:contextmenu=move |ev: web_sys::MouseEvent| ev.prevent_default()
+                                            >
                                                 <span class="organize-check" aria-hidden="true">
                                                     {svg_icon(IC_CHECK, 13, "currentColor")}
                                                 </span>

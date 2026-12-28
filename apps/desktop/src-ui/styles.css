@@ -1640,6 +1640,9 @@ kbd,
 
 .organize-thumb-wrap {
   position: relative;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
   width: 100%;
   aspect-ratio: 3 / 4;
   background: var(--bg-canvas);
@@ -3106,10 +3109,15 @@ kbd,
   .right-rail {
     width: 38px;
     padding: 4px 0;
+    overflow-y: auto;
+    justify-content: flex-start;
+    gap: 8px;
+    overscroll-behavior: contain;
   }
 
   .rail-group {
     gap: 3px;
+    flex-shrink: 0;
   }
 
   .rail-btn {
