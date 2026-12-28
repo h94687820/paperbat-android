@@ -4726,3 +4726,588 @@ kbd,
   color: var(--danger-text);
   font-size: 12.5px;
 }
+
+
+/* ================= PAPERBAT ANDROID TOUCH LAYOUT =================
+   Retain the native Paperbat visual language while adapting controls
+   and page layout to compact touch screens. */
+.organize-thumb-wrap {
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.rail-action-popover {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rail-popover-menu {
+  position: absolute;
+  right: calc(100% + 8px);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 70;
+  min-width: 168px;
+  max-width: min(220px, calc(100vw - 64px));
+  padding: 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  background: var(--bg-floating);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  box-shadow: var(--shadow-lg), var(--specular);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.rail-popover-menu button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.rail-popover-menu button:hover,
+.rail-popover-menu button:focus-visible {
+  outline: none;
+  background: var(--bg-panel-hover);
+}
+
+/* ================= ANDROID LANDSCAPE LAYOUT =================
+   Keep desktop sizing intact while balancing short touch-first screens. */
+/* ================= ANDROID LANDSCAPE LAYOUT =================
+   Keep the desktop layout intact while giving short, touch-first
+   landscape screens a compact, balanced workspace. */
+@media (orientation: landscape) and (max-height: 760px) and (pointer: coarse) {
+  html,
+  body,
+  #root,
+  .app-shell {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .app-shell {
+    height: 100dvh;
+  }
+
+  .chrome-bar {
+    height: 36px;
+    min-height: 36px;
+    padding: 0 7px;
+    gap: 4px;
+  }
+
+  .chrome-left,
+  .chrome-right {
+    gap: 3px;
+  }
+
+  .chrome-btn {
+    height: 28px;
+    padding: 0 7px;
+    font-size: 11px;
+  }
+
+  .chrome-bar .chrome-btn span,
+  .chrome-bar .chrome-btn kbd {
+    display: none;
+  }
+
+  .doc-tab {
+    height: 27px;
+    max-width: 138px;
+    padding: 0 7px;
+    gap: 5px;
+  }
+
+  .lang-select {
+    height: 26px;
+    max-width: 70px;
+    padding: 0 5px;
+  }
+
+  .studio-subbar {
+    height: auto;
+    min-height: 36px;
+    padding: 3px 8px;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .subbar-tabs {
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: 10px;
+    overflow-x: auto;
+  }
+
+  .subbar-tab {
+    flex: 0 0 auto;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  .subbar-right {
+    flex: 0 1 auto;
+    min-width: 0;
+    gap: 4px;
+  }
+
+  .find-inline {
+    max-width: 150px;
+    padding: 3px 7px;
+  }
+
+  .find-inline input {
+    width: clamp(64px, 11vw, 110px);
+  }
+
+  .summary-pill-btn {
+    display: none;
+  }
+
+  .studio-body {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .all-tools-drawer {
+    width: clamp(150px, 22vw, 205px) !important;
+  }
+
+  .drawer-scroll {
+    padding: 5px;
+  }
+
+  .tool-row {
+    padding: 7px 8px;
+    gap: 7px;
+    font-size: 11.5px;
+  }
+
+  .right-drawer {
+    width: clamp(180px, 26vw, 235px) !important;
+  }
+
+  .right-rail {
+    width: 38px;
+    padding: 4px 0;
+    overflow-y: auto;
+    justify-content: flex-start;
+    gap: 8px;
+    overscroll-behavior: contain;
+  }
+
+  .rail-group {
+    gap: 3px;
+    flex-shrink: 0;
+  }
+
+  .rail-popover-menu {
+    position: fixed;
+    right: 46px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .rail-btn {
+    width: 30px;
+    height: 30px;
+  }
+
+  .page-pill-input {
+    width: 30px;
+    height: 24px;
+  }
+
+  .floating-quick-bar {
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    width: max-content;
+    max-width: calc(100% - 16px);
+    padding: 4px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 2px;
+    border-radius: 9px;
+  }
+
+  .quick-tool-btn {
+    width: 30px;
+    height: 30px;
+  }
+
+  .viewer-scroll {
+    padding: 12px 44px 54px;
+  }
+
+  .status-bar {
+    height: 20px;
+    min-height: 20px;
+    padding: 0 8px;
+    font-size: 10px;
+  }
+
+  .status-bar span:last-child {
+    display: none;
+  }
+
+  .home-sidebar {
+    width: 172px;
+    padding: 10px 8px;
+    gap: 8px;
+  }
+
+  .home-main {
+    padding: 12px 14px 18px;
+  }
+
+  .home-grid {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  .hero-banner {
+    padding: 16px;
+    gap: 12px;
+    border-radius: 13px;
+  }
+
+  .hero-title {
+    font-size: 20px;
+  }
+
+  .hero-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .hero-card {
+    min-height: 98px;
+    padding: 11px;
+    gap: 8px;
+  }
+
+  .suggested-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .suggested-tile {
+    padding: 10px 6px;
+    gap: 6px;
+  }
+
+  .template-grid {
+    grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+    gap: 8px;
+  }
+
+  .organize-topbar {
+    min-height: 40px;
+  }
+
+  .organize-toolbar {
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+
+  .organize-scroll {
+    overflow: auto;
+  }
+}
+
+/* Compact landscape fallback for touch devices that do not expose coarse pointer. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .app-shell {
+    height: 100dvh;
+  }
+
+  .chrome-bar {
+    height: 36px;
+    min-height: 36px;
+  }
+
+  .studio-subbar {
+    min-height: 36px;
+  }
+
+  .viewer-scroll {
+    padding-top: 10px;
+    padding-bottom: 48px;
+  }
+}
+
+/* ================= MOBILE SAFE-AREA + RESPONSIVE HOME =================
+   Reserve system insets and keep the home navigation proportional. */
+/* ================= MOBILE SAFE-AREA + RESPONSIVE HOME =================
+   Reserve Android system-bar insets and prevent the fixed desktop home
+   sidebar from consuming most of a phone-width viewport. */
+.app-shell {
+  box-sizing: border-box;
+  height: 100vh;
+  height: 100dvh;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.chrome-bar,
+.chrome-left,
+.chrome-right {
+  min-width: 0;
+}
+
+.chrome-bar {
+  overflow: hidden;
+}
+
+.chrome-left {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+
+.chrome-left::-webkit-scrollbar {
+  display: none;
+}
+
+.chrome-left > * {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 700px) {
+  .chrome-bar {
+    min-height: 42px;
+    height: 42px;
+    padding: 0 6px;
+    gap: 5px;
+  }
+
+  .chrome-left {
+    flex: 1 1 auto;
+    gap: 3px;
+  }
+
+  .chrome-right {
+    flex: 0 0 auto;
+    gap: 3px;
+  }
+
+  .chrome-btn {
+    height: 32px;
+    padding: 0 7px;
+    gap: 4px;
+    font-size: 11px;
+  }
+
+  .chrome-btn span,
+  .chrome-btn kbd {
+    display: none;
+  }
+
+  .doc-tab {
+    max-width: 112px;
+    min-width: 0;
+    flex: 0 0 auto;
+  }
+
+  .lang-select {
+    max-width: 84px;
+    min-width: 0;
+  }
+
+  .home-layout {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .home-sidebar {
+    width: clamp(116px, 34vw, 148px) !important;
+    min-width: 116px;
+    padding: 10px 7px;
+    gap: 9px;
+  }
+
+  .brand-row {
+    gap: 6px;
+    padding-inline: 3px;
+    font-size: 13px;
+  }
+
+  .search-box {
+    min-width: 0;
+    padding-inline: 7px;
+  }
+
+  .search-box input {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .nav-item {
+    min-width: 0;
+    gap: 6px;
+    padding: 9px 7px;
+    font-size: 12px;
+  }
+
+  .nav-item span:not(.nav-item-badge) {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .home-main {
+    min-width: 0;
+    width: 0;
+    padding: 12px 10px 20px;
+    overflow-x: hidden;
+  }
+
+  .home-inner,
+  .home-left-col {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .home-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  .hero-banner {
+    padding: 15px 12px;
+    gap: 12px;
+    border-radius: 12px;
+  }
+
+  .hero-title {
+    font-size: clamp(17px, 5vw, 22px);
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  .hero-cards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .hero-card {
+    min-width: 0;
+    min-height: 0;
+    padding: 12px;
+  }
+
+  .suggested-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .template-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .status-bar {
+    min-height: 24px;
+    height: 24px;
+    padding-inline: 7px;
+    gap: 8px;
+    font-size: 10px;
+  }
+
+  .status-bar span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .status-bar span:last-child {
+    display: none;
+  }
+}
+
+/* Short landscape phones: use a real two-column home canvas with bounded
+   navigation width; inline persisted sidebar widths must not override it. */
+@media (orientation: landscape) and (max-height: 600px) {
+  .app-shell {
+    height: 100vh;
+    height: 100dvh;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .chrome-bar {
+    height: 40px;
+    min-height: 40px;
+    padding-inline: 7px;
+  }
+
+  .home-sidebar {
+    width: clamp(136px, 24vw, 188px) !important;
+    min-width: 136px;
+    padding: 9px 8px;
+  }
+
+  .home-main {
+    min-width: 0;
+    width: 0;
+    padding: 12px 14px 18px;
+    overflow-x: hidden;
+  }
+
+  .home-inner {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .home-grid {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: 10px;
+  }
+
+  .hero-banner {
+    padding: 14px;
+    gap: 10px;
+  }
+
+  .hero-title {
+    font-size: 20px;
+  }
+
+  .hero-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .hero-card {
+    min-width: 0;
+    padding: 9px;
+    overflow-wrap: anywhere;
+  }
+
+  .status-bar {
+    height: 22px;
+    min-height: 22px;
+  }
+}
+
