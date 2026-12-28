@@ -388,3 +388,9 @@ If you want to pitch in, check [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`CHANGE
 ## License
 
 MIT. See [LICENSE](LICENSE). Not affiliated with Adobe Inc. Adobe and Acrobat are registered trademarks of Adobe Inc.
+
+## Android community port
+
+An ARM64 Android build of Paperbat is maintained in this repository on the `android-port` branch. It adapts the shared Paperbat engine and interface for touch screens, Android document picking, safe system insets, and compact portrait/landscape layouts.
+
+See [MOBILE.md](MOBILE.md) for installation, platform details, and the Android build workflow. This is a community-maintained port; the upstream desktop project remains at [TargetZero1/paperbat](https://github.com/TargetZero1/paperbat).
