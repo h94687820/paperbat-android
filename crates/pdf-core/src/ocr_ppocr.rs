@@ -1115,7 +1115,7 @@ fn ctc_decode_with_confidence(vals: &[f32], seq: usize, classes: usize) -> (Stri
         }
         prev = Some(best);
     }
-    let confidence = (conf_n > 0).then(|| conf_sum / conf_n as f32);
+    let confidence = (conf_n > 0).then_some(conf_sum / conf_n as f32);
     (out, confidence)
 }
 
