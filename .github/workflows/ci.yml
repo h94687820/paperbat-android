@@ -2,6 +2,8 @@ name: CI
 
 on:
   workflow_dispatch:
+  push:
+    branches: [android-port, integrate-upstream-2026-12-28]
   # Re-enable push/pull_request triggers once GitHub Actions billing is active:
   # push:
   #   branches: [main]
