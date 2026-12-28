@@ -891,6 +891,8 @@ pub fn DocumentStudio(
     };
     let (zoom, set_zoom) = signal::<f32>(init_zoom);
     let (visual_zoom, set_visual_zoom) = signal::<f32>(init_zoom);
+    let (zoom_menu_open, set_zoom_menu_open) = signal(false);
+    let (rotate_menu_open, set_rotate_menu_open) = signal(false);
     let zoom_debounce_id = StoredValue::new_local(None::<i32>);
     let pinch_start_dist = StoredValue::new_local(None::<f64>);
     let pinch_start_zoom = StoredValue::new_local(init_zoom);
@@ -2596,6 +2598,14 @@ pub fn DocumentStudio(
                 return;
             }
             if key == "Escape" {
+                if rotate_menu_open.get_untracked() {
+                    set_rotate_menu_open.set(false);
+                    return;
+                }
+                if zoom_menu_open.get_untracked() {
+                    set_zoom_menu_open.set(false);
+                    return;
+                }
                 // An open page context menu closes before anything else.
                 if thumb_menu.get_untracked().is_some() {
                     thumb_menu.set(None);
@@ -8284,14 +8294,54 @@ pub fn DocumentStudio(
                         >
                             {svg_icon(IC_CHEVRON_DOWN, 16, "currentColor")}
                         </button>
-                        <button
-                            type="button"
-                            class="rail-btn"
-                            on:click=move |_| rotate_page(active_index.get_untracked())
-                            title=move || i18n.t("studio.rail.rotate_page", "Rotate page 90°")
-                        >
-                            {svg_icon(IC_ROTATE_CW, 15, "currentColor")}
-                        </button>
+                        <div class="rail-action-popover">
+                            <button
+                                type="button"
+                                class=move || if rotate_menu_open.get() { "rail-btn active" } else { "rail-btn" }
+                                on:click=move |_| {
+                                    set_rotate_menu_open.update(|open| *open = !*open);
+                                    set_zoom_menu_open.set(false);
+                                }
+                                title=move || i18n.t("studio.rail.rotate_page", "Rotate page options")
+                                aria-label="Rotate page options"
+                            >
+                                {svg_icon(IC_ROTATE_CW, 15, "currentColor")}
+                            </button>
+                            <Show when=move || rotate_menu_open.get()>
+                                <div class="rail-popover-menu">
+                                    <button
+                                        type="button"
+                                        on:click=move |_| {
+                                            let idx = active_index.get_untracked();
+                                            set_pages.update(|list| {
+                                                if let Some(page) = list.get_mut(idx) {
+                                                    page.rotate_delta = (page.rotate_delta + 90) % 360;
+                                                }
+                                            });
+                                            set_dirty_order.set(true);
+                                            set_rotate_menu_open.set(false);
+                                        }
+                                    >
+                                        {move || i18n.t("org.rotate_right", "Rotate clockwise")}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        on:click=move |_| {
+                                            let idx = active_index.get_untracked();
+                                            set_pages.update(|list| {
+                                                if let Some(page) = list.get_mut(idx) {
+                                                    page.rotate_delta = (page.rotate_delta + 270) % 360;
+                                                }
+                                            });
+                                            set_dirty_order.set(true);
+                                            set_rotate_menu_open.set(false);
+                                        }
+                                    >
+                                        {move || i18n.t("org.rotate_left", "Rotate counterclockwise")}
+                                    </button>
+                                </div>
+                            </Show>
+                        </div>
                         <button
                             type="button"
                             class="rail-btn"
@@ -8303,15 +8353,54 @@ pub fn DocumentStudio(
                         >
                             {svg_icon(IC_ZOOM_IN, 16, "currentColor")}
                         </button>
-                        <button
-                            type="button"
-                            class="rail-btn"
-                            style="font-size:10px;font-weight:600;padding:2px 0"
-                            on:click=move |_| set_zoom.set(1.0)
-                            title=move || i18n.t("studio.rail.zoom_reset", "Reset zoom to 100% (Ctrl+1)")
-                        >
-                            {move || format!("{}%", (visual_zoom.get() * 100.0).round() as i32)}
-                        </button>
+                        <div class="rail-action-popover">
+                            <button
+                                type="button"
+                                class=move || if zoom_menu_open.get() { "rail-btn active" } else { "rail-btn" }
+                                style="font-size:10px;font-weight:600;padding:2px 0"
+                                on:click=move |_| {
+                                    set_zoom_menu_open.update(|open| *open = !*open);
+                                    set_rotate_menu_open.set(false);
+                                }
+                                title="Zoom presets"
+                                aria-label="Zoom presets"
+                            >
+                                {move || format!("{}%", (visual_zoom.get() * 100.0).round() as i32)}
+                            </button>
+                            <Show when=move || zoom_menu_open.get()>
+                                <div class="rail-popover-menu">
+                                    <button type="button" on:click=move |_| {
+                                        set_zoom.set(1.0);
+                                        set_zoom_menu_open.set(false);
+                                    }>
+                                        {move || i18n.t("studio.zoom.actual_size", "100%")}
+                                    </button>
+                                    <button type="button" on:click=move |_| {
+                                        let fit_w = viewer_ref.get_untracked().map(|el| {
+                                            let vw = (el.client_width() as f32 - 56.0).max(240.0);
+                                            let (pw, _) = active_page_dims_pt();
+                                            (vw / pw).clamp(0.4, 3.0)
+                                        }).unwrap_or(1.35);
+                                        set_zoom.set(fit_w);
+                                        set_zoom_menu_open.set(false);
+                                    }>
+                                        {move || i18n.t("studio.zoom.fit_width", "Fit width")}
+                                    </button>
+                                    <button type="button" on:click=move |_| {
+                                        let fit_p = viewer_ref.get_untracked().map(|el| {
+                                            let vw = (el.client_width() as f32 - 56.0).max(240.0);
+                                            let vh = (el.client_height() as f32 - 48.0).max(240.0);
+                                            let (pw, ph) = active_page_dims_pt();
+                                            (vw / pw).min(vh / ph).clamp(0.4, 3.0)
+                                        }).unwrap_or(1.15);
+                                        set_zoom.set(fit_p);
+                                        set_zoom_menu_open.set(false);
+                                    }>
+                                        {move || i18n.t("studio.zoom.fit_page", "Fit page")}
+                                    </button>
+                                </div>
+                            </Show>
+                        </div>
                         <button
                             type="button"
                             class="rail-btn"
