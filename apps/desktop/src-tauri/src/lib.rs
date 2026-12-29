@@ -256,13 +256,15 @@ fn extract_pdf_args(args: &[String], base_dir: Option<&std::path::Path>) -> Vec<
         .collect()
 }
 
-#[cfg(not(target_os = "android"))]
 fn show_main_window(app: &tauri::AppHandle) {
+    #[cfg(not(target_os = "android"))]
     if let Some(window) = app.get_webview_window("main") {
         let _ = window.show();
         let _ = window.unminimize();
         let _ = window.set_focus();
     }
+    #[cfg(target_os = "android")]
+    let _ = app;
 }
 
 /// Quit, asking first when documents have unsaved edits.
