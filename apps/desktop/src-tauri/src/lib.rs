@@ -1935,7 +1935,7 @@ pub fn run() {
                         let _ = window.hide();
                     }
                 }
-                #[cfg(not(target_os = "macos"))]
+                #[cfg(all(not(target_os = "macos"), not(target_os = "android")))]
                 {
                     if FRONTEND_READY.load(Ordering::SeqCst)
                         && HAS_UNSAVED_TABS.load(Ordering::SeqCst)
@@ -1947,6 +1947,12 @@ pub fn run() {
                         let _ = window.app_handle().emit("confirm-quit-unsaved", ());
                         return;
                     }
+                    cleanup_session_temp();
+                }
+                // Android has no desktop minimize/restore lifecycle. Allow the close request
+                // through and clean up temporary session files without calling desktop-only APIs.
+                #[cfg(target_os = "android")]
+                {
                     cleanup_session_temp();
                 }
             }
